@@ -207,6 +207,10 @@ class Settings(BaseSettings):
         default=HTTP_CONNECT_TIMEOUT_DEFAULT,
         validation_alias="HTTP_CONNECT_TIMEOUT",
     )
+    # SSL verification for HTTPS requests (set to false for office networks with SSL inspection)
+    httpx_verify_ssl: bool = Field(
+        default=True, validation_alias="HTTPX_VERIFY_SSL"
+    )
 
     # ==================== Fast Prefix Detection ====================
     fast_prefix_detection: bool = True

@@ -116,27 +116,23 @@ class OpenAIChatTransport(BaseProvider):
             rate_window=config.rate_window,
             max_concurrency=config.max_concurrency,
         )
-        http_client = None
-        if config.proxy:
-            http_client = httpx.AsyncClient(
-                proxy=config.proxy,
-                timeout=httpx.Timeout(
-                    config.http_read_timeout,
-                    connect=config.http_connect_timeout,
-                    read=config.http_read_timeout,
-                    write=config.http_write_timeout,
-                ),
-            )
-        self._client = AsyncOpenAI(
-            api_key=self._api_key,
-            base_url=self._base_url,
-            max_retries=0,
-            timeout=httpx.Timeout(
+        http_kwargs = {
+            "timeout": httpx.Timeout(
                 config.http_read_timeout,
                 connect=config.http_connect_timeout,
                 read=config.http_read_timeout,
                 write=config.http_write_timeout,
             ),
+            "verify": config.verify_ssl,
+        }
+        if config.proxy:
+            http_kwargs["proxy"] = config.proxy
+        http_client = httpx.AsyncClient(**http_kwargs)
+        self._client = AsyncOpenAI(
+            api_key=self._api_key,
+            base_url=self._base_url,
+            max_retries=0,
+            timeout=http_kwargs["timeout"],
             http_client=http_client,
         )
 
